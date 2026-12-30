@@ -1,0 +1,28 @@
+<스케일링>
+스케일링이란?
+트래픽이 늘어나면 서버를 더 투입하고, 줄어들면 서버를 줄이는 것.
+
+스케일링의 종류:
+
+종류	설명	예시
+수평 스케일링 (Horizontal)	인스턴스 수를 늘림	Pod 3개 → 5개
+수직 스케일링 (Vertical)	인스턴스 성능을 높임	CPU 1코어 → 4코어
+
+Kubernetes는 수평 스케일링에 특화되어 있다.
+
+
+실습
+ksh07@DESKTOP-H9VI4NC MINGW64 ~
+$ kubectl scale deployment nginx-deployment --replicas=5
+Error from server (NotFound): deployments.apps "nginx-deployment" not found
+
+ksh07@DESKTOP-H9VI4NC MINGW64 ~
+$ kubectl scale deployment nginx-deployement --replicas=5
+deployment.apps/nginx-deployement scaled
+
+ksh07@DESKTOP-H9VI4NC MINGW64 ~
+$ kubectl apply -f nginx-deployment.yaml
+deployment.apps/nginx-deployement configured
+
+ksh07@DESKTOP-H9VI4NC MINGW64 ~
+$
