@@ -1,0 +1,143 @@
+
+ksh07@DESKTOP-H9VI4NC MINGW64 ~
+$kubectl run nginx-pod --image=nginx:latest
+pod/nginx-pod created
+
+ksh07@DESKTOP-H9VI4NC MINGW64 ~
+$kubectl get pods
+NAME        READY   STATUS    RESTARTS   AGE
+nginx-pod   1/1     Running   039s
+
+ksh07@DESKTOP-H9VI4NC MINGW64 ~
+$kubectl get pods -w
+NAME        READY   STATUS    RESTARTS   AGE
+nginx-pod   1/1     Running   0          74s
+
+
+ksh07@DESKTOP-H9VI4NC MINGW64 ~
+$kubectl describe pod nginx-pod
+Name:             nginx-pod
+Namespace:        default
+Priority:         0
+Service Account:  default
+Node:             docker-desktop/192.168.65.3
+Start Time:       Wed, 30 Dec 2026 09:36:16 +0900
+Labels:           run=nginx-pod
+Annotations:      <none>
+Status:           Running
+IP:               10.1.0.6
+IPs:
+  IP:  10.1.0.6
+Containers:
+  nginx-pod:
+    Container ID:   docker://2ba4c7c0d7268a0bad6544778552be2683d2d77672d4af008f004b9de51eddc8
+    Image:          nginx:latest
+    Image ID:       docker-pullable://nginx@sha256:d7651a0bea498cc758e97b83fd83bfd43971169f4a5ef8009ccda1cec48813e7
+    Port:           <none>
+    Host Port:      <none>
+    State:          Running
+      Started:      Wed, 30 Dec 2026 09:36:52 +0900
+    Ready:          True
+    Restart Count:  0
+    Environment:    <none>
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-jdvw6 (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
+Volumes:
+  kube-api-access-jdvw6:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type    Reason     Age   From               Message
+  ----    ------     ----  ----               -------
+  Normal  Scheduled  96s   default-scheduler  Successfully assigned default/nginx-pod to docker-desktop
+  Normal  Pulling    92s   kubelet            spec.containers{nginx-pod}: Pulling image "nginx:latest"
+  Normal  Pulled     62s   kubelet            spec.containers{nginx-pod}: Successfully pulled image "nginx:latest" in 30.265s (30.265s including waiting). Image size: 241018236 bytes.
+  Normal  Created    60s   kubelet            spec.containers{nginx-pod}: Container created
+  Normal  Started    60s   kubelet            spec.containers{nginx-pod}: Container started
+
+ksh07@DESKTOP-H9VI4NC MINGW64 ~
+$kubectl exec -it nginx-pod --bash
+error: unknown flag: --bash
+See 'kubectl exec --help' for usage.
+
+ksh07@DESKTOP-H9VI4NC MINGW64 ~
+$kubectl exec -it nginx-pod -- bash
+root@nginx-pod:/# ls
+bin   dev   docker-entrypoint.sh  home  lib64  mnt  proc  run   srv  tmp  var
+boot  docker-entrypoint.d  etc                   lib   media  opt  root  sbin  sys  usr
+root@nginx-pod:/# cd etc
+root@nginx-pod:/etc# ls
+alternativesfonts   issue  nginx rc2.d      shells
+apt                     fstab      issue.net      nsswitch.conf  rc3.d        skel
+bash.bashrc             gai.conf   kernel         opt            rc4.d        ssl
+bindresvport.blacklist  group      ld.so.cache    os-release     rc5.d        subgid
+ca-certificates         group-     ld.so.conf     pam.conf       rc6.d        subuid
+ca-certificates.conf    gshadow    ld.so.conf.d   pam.d          rcS.d        systemd
+cron.daily              gshadow-   libaudit.conf  passwd         resolv.conf  terminfo
+debconf.conf            gss        localtime      passwd-        rmt          update-motd.d
+debian_version          host.conf  login.defs     profile        security     xattr.conf
+default                 hostname   logrotate.d    profile.d      selinux
+dpkg                    hosts      motd  rc0.d shadow
+environment             init.d     mtab           rc1.d          shadow-
+root@nginx-pod:/etc# cat nginx/nginx.conf
+
+user  nginx;
+worker_processes  auto;
+
+error_log  /var/log/nginx/error.log notice;
+pid        /run/nginx.pid;
+
+
+events {
+    worker_connections  1024;
+}
+
+
+http {
+    include       /etc/nginx/mime.types;
+    default_type  application/octet-stream;
+
+    log_format  main  '$remote_addr - $remote_user [$time_local] "$request" '
+                      '$status $body_bytes_sent "$http_referer" '
+                      '"$http_user_agent" "$http_x_forwarded_for"';
+
+    access_log  /var/log/nginx/access.log  main;
+
+    sendfile        on;
+    #tcp_nopush     on;
+
+    keepalive_timeout  65;
+
+    #gzip  on;
+
+    include /etc/nginx/conf.d/*.conf;
+}
+root@nginx-pod:/etc#ls
+alternativesfonts   issue  nginx rc2.d      shells
+apt                     fstab      issue.net      nsswitch.conf  rc3.d        skel
+bash.bashrc             gai.conf   kernel         opt            rc4.d        ssl
+bindresvport.blacklist  group      ld.so.cache    os-release     rc5.d        subgid
+ca-certificates         group-     ld.so.conf     pam.conf       rc6.d        subuid
+ca-certificates.conf    gshadow    ld.so.conf.d   pam.d          rcS.d        systemd
+cron.daily              gshadow-   libaudit.conf  passwd         resolv.conf  terminfo
+debconf.conf            gss        localtime      passwd-        rmt          update-motd.d
+debian_version          host.conf  login.defs     profile        security     xattr.conf
+default                 hostname   logrotate.d    profile.d      selinux
+dpkg                    hosts      motd           rc0.d          shadow
+environment             init.d     mtab           rc1.d          shadow-
+root@nginx-pod:/etc# exit
+exit
